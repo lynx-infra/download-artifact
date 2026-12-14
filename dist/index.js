@@ -31836,14 +31836,14 @@ function downloadArtifactFromTOS(downloadPath, prefix, options) {
         const tosClient = yield (0, tos_client_1.createObjectStorageClient)();
         let artifacts = [];
         if (options === null || options === void 0 ? void 0 : options.artifactName) {
-            const response = yield artifactClient.getArtifact(options.artifactName);
+            const response = yield artifactClient.getArtifact(options.artifactName, options);
             artifacts = [response.artifact];
         }
         else {
-            artifacts = (yield artifactClient.listArtifacts()).artifacts;
+            artifacts = (yield artifactClient.listArtifacts(options)).artifacts;
         }
         if (artifacts.length === 0) {
-            throw new errors_1.ArtifactNotFoundError(`No artifacts found for name: ${options.artifactName}`);
+            throw new errors_1.ArtifactNotFoundError(`No artifacts found for name: ${options === null || options === void 0 ? void 0 : options.artifactName}`);
         }
         if (artifacts.length > 1) {
             core.warning('Multiple artifacts found, defaulting to first.');
@@ -32332,7 +32332,7 @@ function listArtifactsFromTOS(prefix_1) {
                 prefix
             });
             for (const obj of data.Contents) {
-                const artifactName = obj.Key.slice(constants_1.defaultObjectKeyPrefix.length + 1, obj.Key.length - 4);
+                const artifactName = obj.Key.slice(prefix.length + 1, obj.Key.length - 4);
                 artifacts.push({
                     name: artifactName,
                     id: 0,
@@ -33598,17 +33598,6 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __rest = (this && this.__rest) || function (s, e) {
-    var t = {};
-    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
-        t[p] = s[p];
-    if (s != null && typeof Object.getOwnPropertySymbols === "function")
-        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
-            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
-                t[p[i]] = s[p[i]];
-        }
-    return t;
-};
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.DefaultArtifactClient = void 0;
 const core_1 = __nccwpck_require__(20802);
@@ -33637,8 +33626,8 @@ If the error persists, please check whether Actions is operating normally at [ht
         return __awaiter(this, void 0, void 0, function* () {
             try {
                 if (options === null || options === void 0 ? void 0 : options.findBy) {
-                    const { findBy: { repositoryOwner, repositoryName, workflowRunId } } = options, downloadOptions = __rest(options, ["findBy"]);
-                    return (0, volc_download_artifact_1.downloadArtifactPublic)(repositoryOwner, repositoryName, workflowRunId, downloadOptions);
+                    const { repositoryOwner, repositoryName, workflowRunId } = options.findBy;
+                    return (0, volc_download_artifact_1.downloadArtifactPublic)(repositoryOwner, repositoryName, workflowRunId, options);
                 }
                 return (0, volc_download_artifact_1.downloadArtifactInternal)(options);
             }
